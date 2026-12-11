@@ -13,7 +13,7 @@
       hostLibc = import ./artzig/host-libc.nix { glibc = pkgs.glibc; };
       zigPinned = zig-overlay.packages.${system}."master-2026-08-25";
       host = import ./artzig/nix/host-packages.nix { inherit pkgs; zig = zigPinned; hostLibc = hostLibc.out; };
-      aospArchives = import ./nix/aosp-archives.nix { inherit (pkgs) lib requireFile; };
+      aospArchives = pkgs.callPackage ./nix/aosp-archives.nix { };
       zigDeps = pkgs.callPackage ./nix/zig-deps.nix { inherit aospArchives; };
       zigSandbox = pkgs.callPackage ./nix/zig-sandbox.nix { zig = zigPinned; };
       # The build graph resolves its source directories eagerly, so the package
@@ -35,6 +35,7 @@
 
       apps.${system}.default = {
         type = "app";
+        inherit (androlinzberg) meta;
         program = "${androlinzberg}/bin/androlinzberg";
       };
 

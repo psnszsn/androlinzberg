@@ -34,19 +34,25 @@ The run/test build steps supply their generated application tree explicitly.
   target, but the target needs a Wayland session, working EGL (on NixOS through
   `/run/opengl-driver`; elsewhere through `nixGL` or an equivalent) and a
   PipeWire socket.
-- The pinned AOSP source packages (`aosp/README.md`). They are not part of
-  the Git tree, so the flake takes them from the Nix store as fixed-output
-  files. Register each archive once on the building machine:
 
-  ```sh
-  nix store add --mode flat aosp/androlinzberg-aosp-android-16.0.0_r1.tar.gz
-  nix store add --mode flat aosp/androlinzberg-webview-140.0.7339.15.tar.gz
-  nix store add --mode flat aosp/artzig-aosp-android-16.0.0_r1.tar.gz
-  ```
+## Run or install from GitHub
 
-  Their flat SHA-256 hashes are declared in `nix/aosp-archives.nix`; the
-  corresponding Zig hashes are the `N-V-` entries in `nix/zig-deps.nix`. When
-  the packagers regenerate an archive, update both.
+Use a trusted APK with an absolute path. Apps run with your Linux user's
+permissions. The first invocation downloads the pinned source archives,
+verifies their SHA-256 hashes and compiles the package locally.
+
+```sh
+nix run github:psnszsn/androlinzberg -- "$HOME/Downloads/NewPipe.apk"
+```
+
+For a persistent installation, use `nix profile add` (`nix profile install`
+on older Nix versions). Once the profile is on your PATH, run the launcher
+from any directory.
+
+```sh
+nix profile add github:psnszsn/androlinzberg
+androlinzberg "$HOME/Downloads/NewPipe.apk"
+```
 
 ## Build
 
@@ -80,7 +86,7 @@ symbolization. The launcher is wrapped only to put `bash`, `coreutils` and
 Other outputs:
 
 - `nix build .#zig-deps` builds only the Zig package store, which is the
-  quickest way to check the archive registration and the dependency hashes.
+  quickest way to check the downloads and dependency hashes.
 - `nix build .#zig-sandbox` builds the sandbox compiler alone.
 - `nix run . -- /absolute/path/to/app.apk` builds and launches.
 - `nix develop` at the repository root is the same shell as
@@ -93,7 +99,7 @@ Copy the closure with `nix copy`; nothing is rebuilt on the target:
 ```sh
 nix build
 nix copy --to ssh://user@target ./result
-ssh user@target 'nix profile install /nix/store/<hash>-androlinzberg-0.0.0'
+ssh user@target 'nix profile add /nix/store/<hash>-androlinzberg-0.0.0'
 ```
 
 `nix path-info ./result` prints the store path to install. Alternatively add
@@ -103,16 +109,17 @@ this repository as an input of the target's NixOS configuration and put
 to enable Android's thread-priority range, as described in
 [host setup](host-setup.md).
 
-Building on the target instead of copying requires registering the three
-AOSP archives there as well.
-
 ## Maintaining the dependency list
 
-`zon2nix` cannot express the local `file:` archives or the `path` dependency
-on `artzig`, so `nix/zig-deps.nix` is maintained by hand. When
-`build.zig.zon` or `artzig/build.zig.zon` changes a dependency hash, rename the
-matching entry; when a URL changes, refresh the entry's Nix hash (`nix build
-.#zig-deps` reports the expected value on mismatch).
+When updating the [published archives](../aosp/README.md#published-archives),
+use the same release tag in `nix/aosp-archives.nix`, `build.zig.zon` and
+`artzig/build.zig.zon`. The Nix hashes cover the downloaded tarballs. Convert
+each SHA-256 from the release's `SHA256SUMS` to SRI format with
+`nix hash convert --hash-algo sha256 --to sri <hex-digest>`.
+
+Zig hashes the unpacked contents. Update the matching names in
+`nix/zig-deps.nix` when either Zig manifest changes a package hash.
+Run `nix build .#zig-deps` to verify the downloads and unpacking.
 
 The build inputs live in `artzig/nix/host-packages.nix`, shared between the
 package and the development shell. Add a library or generator that a build

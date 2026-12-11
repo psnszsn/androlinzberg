@@ -33,8 +33,8 @@ a short store path as `AZK_HOST_LOADER` (`-Dhost-loader=` overrides it), and
 `patchelf` cannot relocate the interpreter in Zig-linked executables.
 
 The build consumes pinned AOSP source tarballs through the Zig package manager.
-Follow [the AOSP package instructions](../aosp/README.md) to initialize the
-selective Repo checkout and regenerate those archives.
+Zig downloads them automatically. To regenerate the archives, follow the
+[AOSP package instructions](../aosp/README.md).
 
 ## Build
 

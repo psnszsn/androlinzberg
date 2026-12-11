@@ -8,7 +8,7 @@ and performs build and source audits. The target list is maintained in
 
 ## Run the complete suite
 
-Prepare the three local archives as described in [AOSP packaging](../aosp/README.md).
+Zig fetches the [published archives](../aosp/README.md#published-archives) automatically.
 Provide the pinned NewPipe, F-Droid and ChatGPT packages from `build/ui_tests.zig`, a clean reference checkout
 at the pinned Android 16 r1 revision, and the host graphics-driver environment.
 On hosts that need explicit Mesa paths, supply `__EGL_VENDOR_LIBRARY_FILENAMES`,

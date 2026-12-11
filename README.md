@@ -57,16 +57,39 @@ what the host adapts.
 androlinzberg does not provide a complete Android system. An app can fail when
 it needs an Android service that the host does not implement.
 
-## Build
+## Run with Nix
+
+The Nix package requires an x86_64_v3 Linux host, Wayland, working EGL,
+PipeWire and Nix with flakes enabled. Run Androlinzberg from GitHub with
+the absolute path to a trusted APK on your machine.
+
+```sh
+nix run github:psnszsn/androlinzberg -- "$HOME/Downloads/NewPipe.apk"
+```
+
+Nix downloads and verifies the pinned AOSP and WebView archives automatically.
+The first run compiles ART, the Android framework, HWUI and Skia locally.
+Allow time and disk space for that build. Nix reuses the result on later runs
+of the same revision.
+
+Install the launcher in your Nix profile to keep it on your PATH.
+
+```sh
+nix profile add github:psnszsn/androlinzberg
+androlinzberg "$HOME/Downloads/NewPipe.apk"
+```
+
+Older Nix versions use `nix profile install` in place of `nix profile add`.
+See [packaging and installation](docs/packaging.md) for graphics setup and
+local builds.
+
+## Build from a checkout
 
 The repository supplies a Nix development shell for x86_64 Linux. The shell
 contains Zig, OpenJDK, and the required native libraries.
 
-The Git repository records the selected AOSP projects and files, but does not
-contain the large source archives themselves. Follow
-[`aosp/README.md`](aosp/README.md) to create the selective Repo checkout and
-generate the Artzig and Androlinzberg source tarballs and the independently
-pinned WebView package before the first build.
+Zig fetches the same published archives. Only developers regenerating them
+need the [AOSP checkout and packaging instructions](aosp/README.md).
 
 Enter the development shell:
 
@@ -79,12 +102,6 @@ Build the application:
 ```sh
 zig build -j10 -Doptimize=fast
 ```
-
-The first build compiles ART, the Android framework, HWUI, and Skia. It can take
-a long time and use much disk space.
-
-To build the complete install tree as a Nix package, or to install it on
-another computer, see [packaging and installation](docs/packaging.md).
 
 ## Run an APK
 

@@ -3,13 +3,12 @@
 # dependency of build.zig.zon and artzig/build.zig.zon is linked there under
 # its Zig package hash and `zig build` never fetches anything.
 #
-# zon2nix cannot express the local `file:` archives or the `path` dependency,
-# so this list is maintained by hand. When a hash in either build.zig.zon
-# changes, rename the matching entry here; when a URL changes, refresh the
-# Nix hash of that entry as well.
+# This list handles the local artzig path and the unpacking below by hand.
+# When a Zig package hash changes, rename the matching entry here. See
+# docs/packaging.md for updating the release tag and archive hashes.
 { lib, linkFarm, runCommand, fetchzip, fetchgit, aospArchives }:
 let
-  # Zig extracts the local archives without stripping a leading directory
+  # Zig extracts the release archives without stripping a leading directory
   # (they contain source roots such as frameworks/ directly).
   unpack = name: archive: runCommand name { } ''
     mkdir -p $out

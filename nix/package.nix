@@ -86,6 +86,7 @@ stdenv.mkDerivation {
         lib/libandroid_platform.so framework/framework.jar res/framework-res.apk fonts/Roboto-Regular.ttf libexec/androlinzberg/statsd libexec/androlinzberg/azk-stats share/androlinzberg/dexopt-apk.sh; do
       [ -e "$out/$f" ] || { echo "missing $f in the install tree" >&2; exit 1; }
     done
+    "$out/bin/androlinzberg" --help > /dev/null
   '';
 
   meta = {

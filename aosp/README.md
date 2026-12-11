@@ -139,8 +139,7 @@ checkout's umask. `build-tools-test` checks these archive contracts.
 From a worktree without its own Repo checkout, point the Artzig packager at the
 shared pinned checkout with `ARTZIG_AOSP_ROOT=/absolute/path/to/aosp`.
 
-After regenerating an archive for the Nix package, register it in the store
-and update its hashes as described in [packaging](../docs/packaging.md).
+After publishing new archives, update the [Nix release tag and hashes](../docs/packaging.md#maintaining-the-dependency-list).
 
 Do not run the packagers concurrently: their patch sets overlap. Each script:
 
@@ -190,8 +189,7 @@ dependency in `build.zig.zon` pins the extracted package to
 Reproduction was checked with two byte-identical archives and an archived APK
 checksum; invalid input leaves an existing output untouched.
 
-Copy this third archive alongside the framework and ART archives when preparing
-a new worktree. The provider retains upstream production defaults. The optional
+The provider retains upstream production defaults. The optional
 overlay regression uses Chromium's supported developer setting only inside
 temporary test data. This version's upstream overlay implementation guards zero
 frame intervals before calculating frame-rate hints, fixing the invalid infinite
